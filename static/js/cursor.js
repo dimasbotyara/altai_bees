@@ -5,8 +5,9 @@
 (function () {
     'use strict';
 
-    // Не показывать на мобильных
-    if ('ontouchstart' in window && window.innerWidth < 768) return;
+    // На сенсорных экранах и узких окнах оставляем системный курсор.
+    const hasCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (hasCoarsePointer || window.innerWidth <= 768) return;
 
     const TRAIL_LENGTH = 15;
     const TRAIL_EMOJIS = ['🍯', '✨', '⭐', '🌟', '💛', '🐝', '🌸'];
@@ -38,8 +39,11 @@
             this.targetX = targetX;
             this.targetY = targetY;
 
-            this.x += (this.targetX - this.x) * (0.15 - this.delay * 0.005);
-            this.y += (this.targetY - this.y) * (0.15 - this.delay * 0.005);
+            // Keep every particle moving toward the pointer; a negative factor
+            // makes the oldest particles accelerate away from it.
+            const followFactor = Math.max(0.04, 0.15 - this.delay * 0.0025);
+            this.x += (this.targetX - this.x) * followFactor;
+            this.y += (this.targetY - this.y) * followFactor;
 
             this.element.style.transform = `translate(${this.x}px, ${this.y}px)`;
             this.element.style.opacity = 1 - (this.delay / (TRAIL_LENGTH * 3)) * 0.8;
@@ -58,18 +62,21 @@
         trail.push(new TrailParticle(i));
     }
 
+    // Hide the custom cursor until the first real pointer position is known.
+    mainCursor.style.opacity = '0';
+    cursorContainer.style.opacity = '0';
+
     let cursorX = 0;
     let cursorY = 0;
-    let isMoving = false;
     let moveTimeout;
+    let prevPositions = Array.from({ length: TRAIL_LENGTH }, () => ({ x: 0, y: 0 }));
 
-    // Состояние видимости курсора (используется ниже)
-    let cursorVisible = true;
+    // Курсор остаётся скрытым, пока мышь действительно не войдёт в страницу.
+    let cursorVisible = false;
 
     document.addEventListener('mousemove', (e) => {
         cursorX = e.clientX;
         cursorY = e.clientY;
-        isMoving = true;
 
         // Если курсор был скрыт (вернулся в окно) — показываем
         if (!cursorVisible) showCursor();
@@ -82,7 +89,6 @@
 
         clearTimeout(moveTimeout);
         moveTimeout = setTimeout(() => {
-            isMoving = false;
             if (!mainCursor.classList.contains('cursor-hover')) {
                 mainCursor.style.transform = 'translate(-50%, -50%) scale(1)';
             }
@@ -105,101 +111,96 @@
 
     // ============ УВЕЛИЧЕНИЕ КУРСОРА НА ИНТЕРАКТИВНЫХ ЭЛЕМЕНТАХ ============
     const HOVER_SELECTOR =
-    'button, .card, .word, .fact-item, [data-word], .overlay-close, a, .overlay-content';
+        'button, .card, .word, .fact-item, [data-word], .overlay-close, a, .overlay-content';
 
-                document.addEventListener('mouseover', (e) => {
-                    if (e.target.closest(HOVER_SELECTOR)) {
-                        mainCursor.classList.add('cursor-hover');
-                    }
-                });
+    document.addEventListener('mouseover', (e) => {
+        if (e.target instanceof Element && e.target.closest(HOVER_SELECTOR)) {
+            mainCursor.classList.add('cursor-hover');
+        }
+    });
 
-                document.addEventListener('mouseout', (e) => {
-                    if (
-                        e.target.closest(HOVER_SELECTOR) &&
-                        !(e.relatedTarget && e.relatedTarget.closest(HOVER_SELECTOR))
-                    ) {
-                        mainCursor.classList.remove('cursor-hover');
-                    }
-                });
+    document.addEventListener('mouseout', (e) => {
+        const target = e.target instanceof Element ? e.target.closest(HOVER_SELECTOR) : null;
+        const relatedTarget = e.relatedTarget instanceof Element
+            ? e.relatedTarget.closest(HOVER_SELECTOR)
+            : null;
 
-                // ============ СКРЫТИЕ КУРСОРА ПРИ ВЫХОДЕ ЗА ОКНО ============
-                function hideCursor() {
-                    if (!cursorVisible) return;
-                    cursorVisible = false;
+        if (target && !relatedTarget) {
+            mainCursor.classList.remove('cursor-hover');
+        }
+    });
 
-                    mainCursor.classList.remove('cursor-hover');
-                    mainCursor.style.opacity = '0';
-                    mainCursor.style.transform = 'translate(-50%, -50%) scale(0.6)';
+    // ============ СКРЫТИЕ КУРСОРА ПРИ ВЫХОДЕ ЗА ОКНО ============
+    function hideCursor() {
+        if (!cursorVisible) return;
+        cursorVisible = false;
+        document.body.classList.remove('custom-cursor-active');
 
-                    cursorContainer.style.opacity = '0';
-                }
+        mainCursor.classList.remove('cursor-hover');
+        mainCursor.style.opacity = '0';
+        mainCursor.style.transform = 'translate(-50%, -50%) scale(0.6)';
+        cursorContainer.style.opacity = '0';
+    }
 
-                function showCursor() {
-                    if (cursorVisible) return;
-                    cursorVisible = true;
+    function showCursor(event) {
+        if (event && typeof event.clientX === 'number') {
+            cursorX = event.clientX;
+            cursorY = event.clientY;
+            mainCursor.style.left = `${cursorX}px`;
+            mainCursor.style.top = `${cursorY}px`;
+        }
 
-                    mainCursor.style.opacity = '1';
-                    mainCursor.style.transform = 'translate(-50%, -50%) scale(1)';
-                    cursorContainer.style.opacity = '1';
+        if (cursorVisible) return;
+        cursorVisible = true;
+        document.body.classList.add('custom-cursor-active');
 
-                    // Переснапить трейл в текущую позицию, чтобы он не тянулся
-                    // из последней точки, где был курсор до выхода за окно
-                    for (let i = 0; i < TRAIL_LENGTH; i++) {
-                        trail[i].snapTo(cursorX, cursorY);
-                    }
-                    prevPositions = [];
-                    for (let i = 0; i < TRAIL_LENGTH; i++) {
-                        prevPositions.push({ x: cursorX, y: cursorY });
-                    }
-                }
+        mainCursor.style.opacity = '1';
+        mainCursor.style.transform = 'translate(-50%, -50%) scale(1)';
+        cursorContainer.style.opacity = '1';
 
-                // Основные события выхода/входа
-                document.addEventListener('mouseleave', hideCursor);
-                document.addEventListener('mouseenter', showCursor);
+        // Snap the trail to the re-entry point instead of drawing a line across the page.
+        for (let i = 0; i < TRAIL_LENGTH; i++) {
+            trail[i].snapTo(cursorX, cursorY);
+        }
+        prevPositions = Array.from({ length: TRAIL_LENGTH }, () => ({ x: cursorX, y: cursorY }));
+    }
 
-                // Страховка для браузеров, где mouseleave на document глючит
-                // (Firefox, Safari в некоторых случаях)
-                document.addEventListener('mouseout', (e) => {
-                    if (!e.relatedTarget && !e.toElement) {
-                        hideCursor();
-                    }
-                });
+    // Main enter/leave events
+    document.addEventListener('mouseleave', hideCursor);
+    document.addEventListener('mouseenter', showCursor);
 
-                // Если окно потеряло фокус (переключение на другое приложение) — тоже скрываем
-                window.addEventListener('blur', hideCursor);
-                window.addEventListener('focus', () => {
-                    // показываем только когда мышь вернётся в окно (mouseenter/mousemove)
-                    // сам курсор пока не показываем, чтобы не висел в углу
-                });
+    // Fallback for browsers that do not report document mouseleave consistently.
+    document.addEventListener('mouseout', (e) => {
+        if ((!e.relatedTarget && !e.toElement) || e.relatedTarget === window || e.toElement === window) {
+            hideCursor();
+        }
+    });
 
-                // Если вкладка стала невидимой — на всякий случай тоже
-                document.addEventListener('visibilitychange', () => {
-                    if (document.hidden) hideCursor();
-                });
+    window.addEventListener('blur', hideCursor);
 
-                    // ============ ОБНОВЛЕНИЕ ХВОСТА ============
-                    let prevPositions = [];
-                    for (let i = 0; i < TRAIL_LENGTH; i++) {
-                        prevPositions.push({ x: 0, y: 0 });
-                    }
+    // Hide the cursor when the tab is not visible.
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) hideCursor();
+    });
 
-                    function updateTrail() {
-                        prevPositions.unshift({ x: cursorX, y: cursorY });
-                        if (prevPositions.length > TRAIL_LENGTH * 4) {
-                            prevPositions.pop();
-                        }
+    // ============ ОБНОВЛЕНИЕ ХВОСТА ============
+    function updateTrail() {
+        prevPositions.unshift({ x: cursorX, y: cursorY });
+        if (prevPositions.length > TRAIL_LENGTH * 4) {
+            prevPositions.pop();
+        }
 
-                        if (cursorVisible) {
-                            trail.forEach((particle, index) => {
-                                const posIndex = Math.min(index * 3, prevPositions.length - 1);
-                                const pos = prevPositions[posIndex];
-                                particle.update(pos.x, pos.y);
-                            });
-                        }
+        if (cursorVisible) {
+            trail.forEach((particle, index) => {
+                const posIndex = Math.min(index * 3, prevPositions.length - 1);
+                const pos = prevPositions[posIndex];
+                particle.update(pos.x, pos.y);
+            });
+        }
 
-                        requestAnimationFrame(updateTrail);
-                    }
+        requestAnimationFrame(updateTrail);
+    }
 
-                    updateTrail();
+    updateTrail();
 
 })();

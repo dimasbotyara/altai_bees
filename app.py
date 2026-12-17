@@ -145,11 +145,13 @@ def index():
 
 @app.route("/api/definition/<word>")
 def get_definition(word):
-    word = word.lower()
-    if word in DEFINITIONS:
-        return jsonify(random.choice(DEFINITIONS[word]))
+    definitions = DEFINITIONS.get(word.lower())
+    if definitions:
+        return jsonify(random.choice(definitions))
     return jsonify({"error": "Слово не найдено"}), 404
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    # Keep Flask's interactive debugger disabled by default; it can execute
+    # arbitrary code if exposed outside a trusted development environment.
+    app.run(debug=False, port=5000)
