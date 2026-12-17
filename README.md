@@ -5,7 +5,7 @@ A humorous single-page Flask site — a joke glossary of Altai. The three sacred
 ## What's inside
 
 - Single-page UI listing all definitions with emoji
-- JSON API: `GET /api/definition/<word>` returns the definitions of a word
+- JSON API: `GET /api/definition/<word>` returns one random definition variant as JSON
 - Definitions live right in `app.py` (`DEFINITIONS` dict) — add your own in seconds
 - Pure Flask, no database, no frameworks
 
@@ -16,7 +16,15 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open the page in a browser and enjoy the mountains.
+Open the page in a browser and enjoy the mountains. The built-in Flask debugger is disabled when using
+`python app.py`. For local development only, start Flask's debug server with
+`flask --app app run --debug`.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ## Adding your own word
 

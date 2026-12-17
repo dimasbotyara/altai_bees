@@ -18,27 +18,27 @@
         <header class="header">
             <div class="logo-bee">🐝</div>
             <h1 class="hero-title">
-                <span class="word" data-word="алтай">Алтай</span><span class="dot">.</span>
-                <span class="word" data-word="пчёлы">Пчёлы</span><span class="dot">.</span>
-                <span class="word" data-word="мёд">Мёд</span>
+                <span class="word" data-word="алтай" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="overlay">Алтай</span><span class="dot">.</span>
+                <span class="word" data-word="пчёлы" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="overlay">Пчёлы</span><span class="dot">.</span>
+                <span class="word" data-word="мёд" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="overlay">Мёд</span>
             </h1>
             <p class="subtitle">🏔️ Алтай. 🐝 Пчёлы. 🍯 Мёд.</p>
         </header>
 
         <div class="cards-section">
-            <div class="card card-altai" data-word="алтай">
+            <div class="card card-altai" data-word="алтай" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="overlay">
                 <div class="card-emoji">🏔️</div>
                 <h2>Алтай</h2>
                 <p>Горы, реки и медведи, которые не платят налоги</p>
                 <div class="card-glow"></div>
             </div>
-            <div class="card card-bees" data-word="пчёлы">
+            <div class="card card-bees" data-word="пчёлы" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="overlay">
                 <div class="card-emoji">🐝</div>
                 <h2>Пчёлы</h2>
                 <p>Трудоголики с жалом и чувством собственного достоинства</p>
                 <div class="card-glow"></div>
             </div>
-            <div class="card card-honey" data-word="мёд">
+            <div class="card card-honey" data-word="мёд" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="overlay">
                 <div class="card-emoji">🍯</div>
                 <h2>Мёд</h2>
                 <p>Сладкое золото. Работает без срока годности</p>
@@ -90,9 +90,9 @@
         </footer>
     </div>
 
-    <div id="overlay" class="overlay">
+    <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title" aria-describedby="overlay-text" tabindex="-1">
         <div class="overlay-content">
-            <button class="overlay-close" id="overlay-close">✕</button>
+            <button class="overlay-close" id="overlay-close" type="button" aria-label="Закрыть определение">✕</button>
             <div class="overlay-emojis" id="overlay-emojis"></div>
             <h2 class="overlay-title" id="overlay-title"></h2>
             <div class="overlay-text" id="overlay-text"></div>

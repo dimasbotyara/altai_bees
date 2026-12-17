@@ -25,8 +25,16 @@ body {
     color: #fff;
     overflow-x: hidden;
     min-height: 100vh;
-    cursor: none;
+    cursor: auto;
     position: relative;
+}
+
+body.custom-cursor-active,
+body.custom-cursor-active .word,
+body.custom-cursor-active .card,
+body.custom-cursor-active .fact-item,
+body.custom-cursor-active .overlay-close {
+    cursor: none;
 }
 
 /* ============ КАНВАС ЧАСТИЦ ============ */
@@ -185,7 +193,7 @@ pointer-events: none;
 
 /* ============ КЛИКАБЕЛЬНЫЕ СЛОВА ============ */
 .word {
-    cursor: none;
+    cursor: pointer;
     position: relative;
     transition: transform 0.3s ease, background 0.3s ease, text-shadow 0.3s ease;
     padding: 5px 10px;
@@ -200,6 +208,13 @@ pointer-events: none;
     0 0 30px var(--honey),
     0 0 60px var(--honey),
     0 0 100px var(--honey);
+}
+
+.word:focus-visible,
+.card:focus-visible,
+.overlay-close:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
 }
 
 .word::after {
@@ -253,7 +268,7 @@ pointer-events: none;
     border-radius: 20px;
     padding: 40px 30px;
     text-align: center;
-    cursor: none;
+    cursor: pointer;
     position: relative;
     overflow: hidden;
     transition:
@@ -380,7 +395,7 @@ pointer-events: none;
     border-radius: 15px;
     padding: 25px;
     text-align: center;
-    cursor: none;
+    cursor: pointer;
     transition:
     background 0.3s ease,
     border-color 0.3s ease,
@@ -500,7 +515,7 @@ pointer-events: none;
     width: 45px;
     height: 45px;
     border-radius: 50%;
-    cursor: none;
+    cursor: pointer;
     transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
     display: flex;
     align-items: center;
@@ -625,7 +640,12 @@ pointer-events: none;
 /* ============ МОБИЛЬНАЯ АДАПТАЦИЯ ============ */
 @media (max-width: 768px) {
     body { cursor: auto; }
-    .word, .card, .fact-item, .overlay-close { cursor: pointer; }
+    body.custom-cursor-active { cursor: auto; }
+    .word, .card, .fact-item, .overlay-close,
+    body.custom-cursor-active .word,
+    body.custom-cursor-active .card,
+    body.custom-cursor-active .fact-item,
+    body.custom-cursor-active .overlay-close { cursor: pointer; }
     .custom-cursor, .cursor-dot { display: none !important; }
 
     .header { padding: 60px 10px 30px; }
